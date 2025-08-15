@@ -1,0 +1,82 @@
+CREATE DATABASE ElearningDB;
+USE ElearningDB;
+CREATE TABLE Instructors (
+    instructor_id INT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    join_date DATE
+);
+
+CREATE TABLE Courses (
+    course_id INT PRIMARY KEY,
+    title VARCHAR(200),
+    instructor_id INT,
+    category VARCHAR(50),
+    created_date DATE,
+    FOREIGN KEY (instructor_id) REFERENCES Instructors(instructor_id)
+);
+
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    join_date DATE
+);
+
+CREATE TABLE Enrollments (
+    enrollment_id INT PRIMARY KEY,
+    student_id INT,
+    course_id INT,
+    enroll_date DATE,
+    FOREIGN KEY (student_id) REFERENCES Students(student_id),
+    FOREIGN KEY (course_id) REFERENCES Courses(course_id)
+);
+
+CREATE TABLE Progress (
+    progress_id INT PRIMARY KEY,
+    enrollment_id INT,
+    completion_percent DECIMAL(5,2),
+    last_access_date DATE,
+    FOREIGN KEY (enrollment_id) REFERENCES Enrollments(enrollment_id)
+);
+
+INSERT INTO Instructors VALUES
+(1, 'John Smith', 'john@learn.com', '2023-01-10'),
+(2, 'Sarah Johnson', 'sarah@learn.com', '2023-03-15');
+
+INSERT INTO Courses VALUES
+(101, 'Python for Beginners', 1, 'Programming', '2023-02-01'),
+(102, 'Data Science Basics', 2, 'Data Science', '2023-04-05');
+
+INSERT INTO Students VALUES
+(201, 'Alice Brown', 'alice@mail.com', '2023-05-01'),
+(202, 'Bob White', 'bob@mail.com', '2023-05-03');
+
+INSERT INTO Enrollments VALUES
+(1, 201, 101, '2023-05-02'),
+(2, 202, 101, '2023-05-04'),
+(3, 201, 102, '2023-05-10');
+
+INSERT INTO Progress VALUES
+(1, 1, 100.00, '2023-05-20'),
+(2, 2, 40.00, '2023-05-18'),
+(3, 3, 75.00, '2023-05-22');
+
+SELECT c.title, COUNT(e.course_id) AS total_enrollments
+FROM Courses c
+JOIN Enrollments e ON c.course_id = e.course_id
+GROUP BY c.title
+ORDER BY total_enrollments DESC;
+
+SELECT c.title, ROUND(AVG(p.completion_percent), 2) AS avg_completion
+FROM Courses c
+JOIN Enrollments e ON c.course_id = e.course_id
+JOIN Progress p ON e.enrollment_id = p.enrollment_id
+GROUP BY c.title
+ORDER BY avg_completion DESC;
+
+SELECT s.name, COUNT(e.course_id) AS courses_enrolled
+FROM Students s
+JOIN Enrollments e ON s.student_id = e.student_id
+GROUP BY s.name
+ORDER BY courses_enrolled DESC;
